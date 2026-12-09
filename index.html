@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clipper Toolkit</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E✂️%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f7f6f3;--card:#fff;--tx:#1c1b19;--mu:#6b6a65;--bd:#e2e0da;--ac:#e5484d;--ac2:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141413;--card:#1e1d1b;--tx:#f0efea;--mu:#a09f98;--bd:#33312e}}
+:root[data-theme="dark"]{--bg:#141413;--card:#1e1d1b;--tx:#f0efea;--mu:#a09f98;--bd:#33312e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.w{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 2px}h2{font-size:16px;margin:0 0 10px}
+.sub{color:var(--mu);margin:0 0 14px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+input,select,textarea,button{font:inherit;color:var(--tx)}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg)}
+button{padding:9px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);cursor:pointer}
+button.p{background:var(--ac);color:var(--ac2);border-color:var(--ac)}
+.r{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.r>*{flex:1 1 auto;width:auto}
+video{width:100%;max-height:340px;background:#000;border-radius:8px}
+#ytw iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:8px}
+.t{font-variant-numeric:tabular-nums;font-weight:600}
+.cl{border-top:1px solid var(--bd);padding:10px 0}
+.cl:first-child{border-top:0}
+.m{color:var(--mu);font-size:13px}
+.x{overflow-x:auto}
+pre{white-space:pre-wrap;word-break:break-all;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:10px;font-size:12px;margin:8px 0 0}
+a{color:var(--ac)}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>✂️ Clipper Toolkit</h1>
+<p class="sub">Tandai momen terbaik, buat daftar klip, caption, dan perintah potong video. Untuk YouTube, TikTok, Reels, Shorts.</p>
+
+<div class="c">
+<h2>1. Sumber video</h2>
+<input id="url" placeholder="Link video sumber (YouTube, dll)">
+<div class="r"><input id="ch" placeholder="Nama channel / pemilik video"><input id="vt" placeholder="Judul video asli"></div>
+<p class="m" id="ysrc">Tempel link YouTube: player, nama channel, dan judul akan terisi otomatis.</p>
+<div class="r"><input type="file" id="file" accept="video/*"></div>
+<p class="m">Pilih file video dari perangkatmu untuk memutar dan menandai waktu. File tidak diunggah ke mana pun.</p>
+<div id="ytw" style="display:none"><div id="ytp"></div></div>
+<video id="v" controls playsinline></video>
+<div class="r"><span class="t" id="now">0:00</span>
+<button id="bs">Set Mulai</button><button id="be">Set Selesai</button>
+<button id="b5">−5s</button><button id="f5">+5s</button></div>
+<div class="r"><button id="hot" class="p">🔥 Tandai momen seru (tombol M)</button><button id="hotclr">Hapus tanda</button></div>
+<div id="hots" class="r"></div>
+<p class="m">Tonton videonya, tekan tombol saat ada bagian yang bikin kaget, lucu, atau berguna. Tanda bisa dijadikan klip sekali tap.</p>
+</div>
+
+<div class="c">
+<h2>2. Tambah klip</h2>
+<input id="ti" placeholder="Judul / hook klip (mis. Fakta yang bikin kaget)">
+<div class="r"><input id="st" placeholder="Mulai 0:00"><input id="en" placeholder="Selesai 0:30">
+<select id="pf"><option>TikTok</option><option>Reels</option><option>Shorts</option><option>X</option></select></div>
+<div class="r"><button class="p" id="add">+ Tambah klip</button><span class="m" id="warn"></span></div>
+</div>
+
+<div class="c">
+<h2>✨ Asisten AI</h2>
+<textarea id="tr" rows="6" placeholder="Tempel transkrip dengan timestamp, satu baris per bagian. Contoh:
+0:00 Halo semua, hari ini kita bahas...
+0:45 Nah ini bagian paling penting..."></textarea>
+<div class="r"><button class="p" id="ai1">Cari momen viral otomatis</button></div>
+<p class="m" id="aist">Transkrip bisa disalin dari YouTube (Deskripsi › Tampilkan transkrip). Transkrip juga dipakai untuk caption dan subtitle tiap klip.</p>
+<details style="margin-top:8px"><summary class="m">API key Anthropic (opsional, untuk hook &amp; caption AI)</summary><div class="r"><input id="key" type="password" placeholder="sk-ant-..." autocomplete="off"><button id="sk">Simpan</button></div><p class="m">Disimpan hanya di browser ini dan dikirim langsung ke api.anthropic.com. Pakai di perangkat pribadi saja. Tanpa key, pencarian momen tetap jalan dengan mode lokal.</p></details><div id="sug"></div>
+</div>
+
+<div class="c">
+<h2>3. Daftar klip <span class="m" id="cnt"></span></h2>
+<div id="list"><p class="m">Belum ada klip.</p></div>
+</div>
+
+<div class="c">
+<h2>4. Ekspor</h2>
+<label class="m"><input type="checkbox" id="vert" style="width:auto"> Format vertikal 9:16 (crop tengah)</label><br>
+<label class="m"><input type="checkbox" id="wm" style="width:auto"> Tempel teks kredit sumber di video (ffmpeg)</label>
+<div class="r"><input id="fn" value="video.mp4" placeholder="Nama file sumber"></div>
+<div class="r"><button id="ex1">Perintah ffmpeg</button><button id="ex2">Daftar timestamp</button><button id="ex3">CSV</button><button id="ex4">yt-dlp</button><button id="cp">Salin</button></div>
+<pre id="out">Pilih jenis ekspor.</pre>
+<p class="m">ffmpeg gratis di ffmpeg.org. Jalankan perintah di folder yang sama dengan file videomu.</p>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let clips=[];
+try{clips=JSON.parse(localStorage.getItem('clips')||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem('clips',JSON.stringify(clips))}catch(e){}};
+const fmt=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const parse=t=>{if(!t)return NaN;const p=t.trim().split(':').map(Number);if(p.some(isNaN))return NaN;return p.reduce((a,n)=>a*60+n,0)};
+const ytId=u=>{const m=(u||'').match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/);return m?m[1]:null};
+const v=$('v');
+$('file').onchange=e=>{const f=e.target.files[0];if(f){v.src=URL.createObjectURL(f);$('fn').value=f.name;mode='file';try{ytp&&ytp.pauseVideo()}catch(x){}$('ytw').style.display='none';v.style.display=''}};
+v.ontimeupdate=()=>$('now').textContent=fmt(v.currentTime);
+let ytp=null,ytLoaded=false,ytCur='',mode='file';
+const T=()=>mode==='yt'&&ytp&&ytp.getCurrentTime?ytp.getCurrentTime():v.currentTime;
+const seek=t=>{t=Math.max(0,t);if(mode==='yt'&&ytp&&ytp.seekTo)ytp.seekTo(t,true);else v.currentTime=t};
+setInterval(()=>{if(mode==='yt'&&ytp&&ytp.getCurrentTime)$('now').textContent=fmt(ytp.getCurrentTime())},500);
+function loadYT(id){
+ mode='yt';$('ytw').style.display='block';v.pause();v.style.display='none';
+ const make=()=>{if(ytp&&ytp.cueVideoById){ytp.cueVideoById(id);return}ytp=new YT.Player('ytp',{videoId:id,playerVars:{playsinline:1,rel:0}})};
+ if(window.YT&&YT.Player)make();else{window.onYouTubeIframeAPIReady=make;if(!ytLoaded){ytLoaded=true;const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';document.head.appendChild(sc)}}
+}
+let tm;
+async function onUrl(){
+ const id=ytId($('url').value.trim());
+ if(!id||id===ytCur)return;ytCur=id;loadYT(id);
+ try{
+  const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id));
+  if(!r.ok)throw 0;const d=await r.json();
+  if(!$('ch').value)$('ch').value=d.author_name||'';
+  if(!$('vt').value)$('vt').value=d.title||'';
+  $('ysrc').textContent='✓ Channel & judul terisi otomatis dari YouTube.';render();
+ }catch(e){$('ysrc').textContent='Info otomatis tidak bisa diambil. Isi channel & judul manual.'}
+}
+$('bs').onclick=()=>$('st').value=fmt(T());
+$('be').onclick=()=>$('en').value=fmt(T());
+$('b5').onclick=()=>seek(T()-5);
+$('f5').onclick=()=>seek(T()+5);
+$('add').onclick=()=>{
+const s=parse($('st').value),e=parse($('en').value);
+if(isNaN(s)||isNaN(e)||e<=s){$('warn').textContent='Waktu mulai/selesai tidak valid.';return}
+$('warn').textContent='';
+clips.push({id:Date.now(),title:$('ti').value||'Klip '+(clips.length+1),s,e,pf:$('pf').value});
+save();render();$('ti').value='';$('st').value='';$('en').value='';
+};
+const CR=['Hook kuat di 3 detik pertama','Ada emosi, kejutan, atau kontroversi','Bisa dipahami tanpa menonton video penuh','Memberi nilai: informasi, tips, atau lucu','Ada alasan untuk ditonton ulang / dikomentari'];
+const vs=c=>(c.sc||[]).filter(Boolean).length*16+(c.e-c.s>=15&&c.e-c.s<=60?20:0);
+const vl=c=>{const x=vs(c);return x>=80?'🔥 layak diunggah':x>=50?'👍 bisa diperbaiki':'⚠️ kurang kuat'};
+const tags={TikTok:'#fyp #viral #fakta #clip',Reels:'#reels #explore #viral #clip',Shorts:'#shorts #viral #clip',X:'#viral #clip'};
+function credit(){
+ const u=$('url').value.trim(),ch=$('ch').value.trim(),vt=$('vt').value.trim();
+ if(!u&&!ch&&!vt)return '';
+ const t=[ch,vt&&'"'+vt+'"'].filter(Boolean).join(' – ');
+ return '🎥 Sumber: '+(t||'video asli')+(u?'\n'+u:'')+'\nHak cipta milik pemilik asli.';
+}
+function caption(c){return c.title+'\n\nTonton sampai habis 👀\n'+tags[c.pf]+(credit()?'\n\n'+credit():'')}
+function render(){
+$('cnt').textContent=clips.length?'('+clips.length+')':'';
+if(!clips.length){$('list').innerHTML='<p class="m">Belum ada klip.</p>';return}
+const id=ytId($('url').value);
+$('list').innerHTML=clips.map((c,i)=>`<div class="cl"><b>${i+1}. ${esc(c.title)}</b>
+<div class="m">${fmt(c.s)} → ${fmt(c.e)} · ${fmt(c.e-c.s)} · ${c.pf}${c.e-c.s>60&&c.pf!=='X'?' · ⚠️ lebih dari 60 dtk':''}</div>
+<details style="margin-top:6px"><summary class="m">Skor viral: <b>${vs(c)}/100</b> · ${vl(c)}</summary>${CR.map((t,k)=>`<label class="m" style="display:block"><input type="checkbox" style="width:auto" data-s="${i}:${k}" ${c.sc&&c.sc[k]?'checked':''}> ${t}</label>`).join('')}<div class="m">Durasi 15–60 detik: ${c.e-c.s>=15&&c.e-c.s<=60?'✓ (+20)':'✗'}</div></details>
+<div class="r"><button data-a="go" data-i="${i}">▶ Putar</button><button data-a="cut" data-i="${i}">⬇ Potong (webm)</button><button data-a="cap" data-i="${i}">Caption</button><button data-a="ai" data-i="${i}">✨ Hook & caption AI</button><button data-a="srt" data-i="${i}">Subtitle .srt</button>${id?`<a href="https://youtu.be/${id}?t=${Math.floor(c.s)}" target="_blank" rel="noopener">Buka di YT</a>`:''}<button data-a="del" data-i="${i}">Hapus</button></div></div>`).join('');
+}
+function esc(s){return s.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+$('list').onchange=e=>{const t=e.target;if(!t.dataset.s)return;const[i,k]=t.dataset.s.split(':').map(Number),c=clips[i];c.sc=c.sc||[];c.sc[k]=t.checked;save();const sm=t.closest('details').querySelector('summary');sm.innerHTML='Skor viral: <b>'+vs(c)+'/100</b> · '+vl(c)};
+let hots=[];try{hots=JSON.parse(localStorage.getItem('hots')||'[]')}catch(e){}
+const gT=()=>typeof T==='function'?T():v.currentTime;
+const gS=t=>typeof seek==='function'?seek(t):(v.currentTime=Math.max(0,t));
+const sv=()=>{try{localStorage.setItem('hots',JSON.stringify(hots))}catch(e){}};
+function renderHots(){$('hots').innerHTML=hots.map((t,i)=>`<button data-h="${i}" style="flex:0 0 auto">🔥 ${fmt(t)}</button><button data-x="${i}" style="flex:0 0 auto">→ klip</button>`).join('')}
+$('hot').onclick=()=>{hots.push(Math.round(gT()));hots=[...new Set(hots)].sort((a,b)=>a-b);sv();renderHots()};
+$('hotclr').onclick=()=>{hots=[];sv();renderHots()};
+$('hots').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.h!==undefined)gS(hots[b.dataset.h]);
+ if(b.dataset.x!==undefined){const t=hots[b.dataset.x];clips.push({id:Date.now(),title:'Momen '+fmt(t),s:Math.max(0,t-5),e:t+25,pf:$('pf').value,sc:[]});save();render();b.textContent='✓';b.disabled=true}};
+document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='m'&&!e.ctrlKey&&!e.metaKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))$('hot').click()});
+renderHots();
+$('url').oninput=()=>{render();clearTimeout(tm);tm=setTimeout(onUrl,600)};
+$('list').onclick=async e=>{
+const b=e.target.closest('button');if(!b)return;const c=clips[b.dataset.i];
+if(b.dataset.a==='del'){clips.splice(b.dataset.i,1);save();render()}
+if(b.dataset.a==='go'){if(mode==='yt'&&ytp&&ytp.seekTo){ytp.seekTo(c.s,true);ytp.playVideo()}else{if(!v.src)return alert('Pilih file video atau tempel link YouTube dulu.');v.currentTime=c.s;v.play()}}
+if(b.dataset.a==='cap'){$('out').textContent=caption(c)}
+if(b.dataset.a==='srt'){const s=srt(c);out(s||'Tempel transkrip ber-timestamp di Asisten AI dulu.');$('out').scrollIntoView({behavior:'smooth'})}
+if(b.dataset.a==='ai'){aiCaption(c,b)}
+if(b.dataset.a==='cut'){
+if(!v.src)return alert('Pilih file video dulu.');
+if(!v.captureStream)return alert('Browser ini tidak mendukung. Gunakan perintah ffmpeg.');
+b.textContent='Merekam…';
+v.currentTime=c.s;await new Promise(r=>v.onseeked=r);v.onseeked=null;
+const mr=new MediaRecorder(v.captureStream()),ch=[];
+mr.ondataavailable=d=>ch.push(d.data);
+mr.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(ch,{type:'video/webm'}));a.download=c.title.replace(/\W+/g,'_')+'.webm';a.click();b.textContent='⬇ Potong (webm)'};
+const chk=()=>{if(v.currentTime>=c.e){v.pause();v.removeEventListener('timeupdate',chk);mr.stop()}};
+v.addEventListener('timeupdate',chk);mr.start();v.play();
+}};
+const ts=n=>{const s=Math.floor(n),ms=Math.round((n-s)*1000);return s+(ms?'.'+String(ms).padStart(3,'0'):'')};
+function out(t){$('out').textContent=t||'Belum ada klip.'}
+$('ex1').onclick=()=>{const f=$('fn').value||'video.mp4',fl=[];
+if($('vert').checked)fl.push('crop=ih*9/16:ih','scale=1080:1920');
+if($('wm').checked){const t=('Sumber: '+($('ch').value.trim()||$('vt').value.trim()||'video asli')).replace(/[:'\\%]/g,'\\\\$&');fl.push("drawtext=text='"+t+"':fontcolor=white:fontsize=36:box=1:boxcolor=black@0.5:boxborderw=8:x=(w-tw)/2:y=h-th-120")}
+const vf=fl.length?' -vf "'+fl.join(',')+'"':'';
+out(clips.map((c,i)=>`ffmpeg -ss ${ts(c.s)} -to ${ts(c.e)} -i "${f}"${vf} -c:v libx264 -c:a aac "klip_${i+1}.mp4"`).join('\n'))};
+$('ex4').onclick=()=>{const u=$('url').value.trim();if(!u)return out('Isi link video sumber dulu.');if(!clips.length)return out('Belum ada klip.');
+out('# Hanya untuk video milik sendiri, berlisensi CC, atau dengan izin pemilik.\n'+clips.map((c,i)=>`yt-dlp --download-sections "*${fmt(c.s)}-${fmt(c.e)}" --force-keyframes-at-cuts -o "klip_${i+1}.%(ext)s" "${u}"`).join('\n')+(credit()?'\n\n# Kredit untuk caption:\n'+credit():''))};
+$('ex2').onclick=()=>out(clips.map(c=>`${fmt(c.s)}-${fmt(c.e)} ${c.title}`).join('\n'));
+$('ex3').onclick=()=>out(clips.length?'judul,mulai,selesai,durasi,platform\n'+clips.map(c=>`"${c.title.replace(/"/g,'""')}",${fmt(c.s)},${fmt(c.e)},${c.e-c.s},${c.pf}`).join('\n'):'');
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('out').textContent);$('cp').textContent='Tersalin ✓'}catch(e){$('cp').textContent='Salin manual'}setTimeout(()=>$('cp').textContent='Salin',1500)};
+const lines=()=>$('tr').value.split('\n').map(l=>{const m=l.match(/^\s*\[?(\d+(?::\d+){1,2})\]?\s+(.+)$/);return m?{t:parse(m[1]),x:m[2].trim()}:null}).filter(Boolean);
+const clipText=c=>lines().filter(l=>l.t>=c.s&&l.t<c.e).map(l=>l.x).join(' ');
+const st=n=>{const ms=Math.round(n*1000),p=(x,l)=>String(x).padStart(l,'0');return p(Math.floor(ms/3600000),2)+':'+p(Math.floor(ms%3600000/60000),2)+':'+p(Math.floor(ms%60000/1000),2)+','+p(ms%1000,3)};
+function srt(c){
+ const L=lines().filter(l=>l.t<c.e),i0=L.findLastIndex(l=>l.t<=c.s),seg=L.slice(Math.max(0,i0));
+ if(!seg.length)return '';
+ let n=1,res=[];
+ seg.forEach((l,k)=>{
+  const a=Math.max(l.t,c.s),b=k+1<seg.length?Math.min(seg[k+1].t,c.e):c.e;
+  if(b<=a)return;
+  const w=l.x.split(/\s+/),ch=[];for(let j=0;j<w.length;j+=7)ch.push(w.slice(j,j+7).join(' '));
+  const d=(b-a)/ch.length;
+  ch.forEach((t,j)=>res.push((n++)+'\n'+st(a-c.s+d*j)+' --> '+st(a-c.s+d*(j+1))+'\n'+t+'\n'));
+ });
+ return res.join('\n');
+}
+function keySample(){
+ let k='';try{k=localStorage.getItem('akey')||''}catch(e){}
+ if(!k)return null;
+ const f=async p=>{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1500,messages:[{role:'user',content:p}]})});const d=await r.json();if(!r.ok)throw new Error(d.error&&d.error.message||'Kesalahan API');return d.content.map(x=>x.text||'').join('')};
+ return{json:async p=>JSON.parse((await f(p)).replace(/```json|```/g,'').trim())};
+}
+async function getSample(){try{if(window.claude){const s=await window.claude.use('sample');if(s)return s}}catch(e){}return keySample()}
+try{$('key').value=localStorage.getItem('akey')?'••••••••':''}catch(e){}
+$('sk').onclick=()=>{const v=$('key').value.trim();try{if(!v)localStorage.removeItem('akey');else if(!v.startsWith('•'))localStorage.setItem('akey',v)}catch(e){}$('sk').textContent='Tersimpan ✓';setTimeout(()=>$('sk').textContent='Simpan',1500)};
+function showSugs(msg){$('aist').textContent=msg;$('sug').innerHTML=sugs.map((x,i)=>`<div class="cl"><b>${esc(String(x.title))}</b><div class="m">${fmt(x.start)} → ${fmt(x.end)} · ${esc(String(x.reason||''))}</div><div class="r"><button data-g="${i}">+ Tambah ke daftar</button></div></div>`).join('')}
+function localSuggest(L){
+ const W=/rahasia|ternyata|penting|jangan|kenapa|bagaimana|cara|fakta|masalah|kesalahan|gratis|terbaik|bahaya|hasil|bukti|tips|ingat|pertama|kedua|ketiga|secret|why|how|never|best|mistake/i;
+ const sc=l=>(l.x.match(/[?!]/g)||[]).length*2+(W.test(l.x)?3:0)+(/\d/.test(l.x)?1:0);
+ const last=L[L.length-1].t,cand=[];
+ L.forEach((l,i)=>{const e=Math.min(l.t+40,last+10);let t=0;L.forEach(m=>{if(m.t>=l.t&&m.t<e)t+=sc(m)});cand.push({i,t,start:l.t,end:e})});
+ cand.sort((a,b)=>b.t-a.t);const pick=[];
+ for(const c of cand){if(pick.length>=4||c.t<=0)break;if(pick.every(p=>c.start>=p.end||c.end<=p.start))pick.push(c)}
+ sugs=pick.map(c=>({title:L[c.i].x.slice(0,70),start:c.start,end:c.end,reason:'Skor momen '+c.t+' (pertanyaan, kata kunci, angka)'}));
+ showSugs(sugs.length?'Saran momen (mode lokal, tanpa AI):':'Tidak ada momen menonjol. Coba transkrip lebih panjang.');
+}
+let sugs=[];
+$('ai1').onclick=async()=>{
+ const L=lines();
+ if(L.length<3){$('aist').textContent='Tempel transkrip ber-timestamp dulu (minimal 3 baris).';return}
+ const sm=await getSample();
+ if(!sm){localSuggest(L);return}
+ $('aist').textContent='Menganalisis transkrip…';
+ try{
+  const txt=L.map(l=>fmt(l.t)+' '+l.x).join('\n').slice(0,24000);
+  const r=await sm.json('Kamu editor klip viral. Dari transkrip berikut, pilih 3-5 momen terbaik untuk klip pendek 20-60 detik (hook kuat, satu ide utuh). Balas HANYA JSON array: [{"title":"hook singkat bahasa Indonesia","start":detik_angka,"end":detik_angka,"reason":"alasan singkat"}]. start dan end harus sesuai timestamp transkrip.\n\nTranskrip:\n'+txt);
+  sugs=(Array.isArray(r)?r:[]).filter(x=>x&&x.end>x.start);
+  $('aist').textContent=sugs.length?'Saran momen:':'Tidak ada saran. Coba transkrip yang lebih panjang.';
+  $('sug').innerHTML=sugs.map((x,i)=>`<div class="cl"><b>${esc(String(x.title))}</b><div class="m">${fmt(x.start)} → ${fmt(x.end)} · ${esc(String(x.reason||''))}</div><div class="r"><button data-g="${i}">+ Tambah ke daftar</button></div></div>`).join('');
+ }catch(e){$('aist').textContent='Gagal: '+(e&&e.message||'coba lagi nanti')}
+};
+$('sug').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=sugs[b.dataset.g];clips.push({id:Date.now(),title:String(x.title),s:+x.start,e:+x.end,pf:$('pf').value});save();render();b.textContent='Ditambah ✓';b.disabled=true};
+async function aiCaption(c,b){
+ const sm=await getSample();
+ if(!sm){out(caption(c)+'\n\n(Masukkan API key Anthropic di kartu Asisten AI untuk hook & caption otomatis.)');return}
+ const old=b.textContent;b.textContent='Membuat…';
+ try{
+  const r=await sm.json('Kamu copywriter konten pendek. Platform: '+c.pf+'. Judul klip: '+c.title+'. Isi klip: '+(clipText(c)||'(tidak ada transkrip, andalkan judul)')+'\n\nBalas HANYA JSON: {"hooks":[5 opsi hook 3 detik pertama, bahasa Indonesia],"caption":"caption singkat dengan ajakan menonton/komentar","hashtags":[6-8 hashtag],"credit":"satu kalimat kredit natural kepada pemilik video asli (sebut nama channel jika ada), pakai data ini: '+(credit().replace(/\n/g,' | ')||'sumber belum diisi, tulis kredit generik')+'"}');
+  const cr=credit(),rest=cr.split('\n').slice(1).join('\n');
+  out('HOOK:\n'+(r.hooks||[]).map((h,i)=>(i+1)+'. '+h).join('\n')+'\n\nCAPTION:\n'+(r.caption||'')+(cr||r.credit?'\n\n'+(r.credit||cr.split('\n')[0])+(rest?'\n'+rest:''):'')+'\n\n'+(r.hashtags||[]).join(' '));
+  $('out').scrollIntoView({behavior:'smooth'});
+ }catch(e){out('Gagal membuat caption: '+(e&&e.message||'coba lagi'))}
+ b.textContent=old;
+}
+render();
+</script>
+</body>
+  </html>
